@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Carta de Intención de Compra - AM Bienes Raíces / Valuamex®</title>
+
+  <!-- Fuente Inter desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuración de paleta corporativa AM Bienes Raíces / Valuamex® -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0f2342',
+              light: '#1a3661',
+              dark: '#0a182e',
+            },
+            valuamex: {
+              DEFAULT: '#1e824c',
+              light: '#279e5e',
+              dark: '#166339',
+            },
+            ink: '#1a1a1a',
+            workspace: '#f4f6f9',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Estilos específicos para hoja tamaño carta, campos manuscritos e impresión -->
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #1a1a1a;
+      background-color: #f4f6f9;
+    }
+
+    /* Hoja tamaño carta exacta (21.59cm x 27.94cm) */
+    .letter-sheet {
+      width: 100%;
+      max-width: 21.59cm;
+      min-height: 27.94cm;
+    }
+
+    /* Líneas amplias para llenado a mano con pluma */
+    .handwrite-line {
+      display: inline-block;
+      border-bottom: 1px solid #334155;
+      min-height: 22px;
+      flex: 1;
+    }
+
+    /* Casillas cuadradas nítidas para marcar con X a mano */
+    .handwrite-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      min-width: 13px;
+      border: 1.5px solid #0f2342;
+      border-radius: 2px;
+      background-color: #ffffff;
+      vertical-align: middle;
+    }
+
+    /* Scrollbar sutil para el panel lateral */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Reglas estrictas de impresión: 1 sola hoja tamaño carta con colores exactos */
+    @media print {
+      @page {
+        size: letter;
+        margin: 1cm;
+      }
+
+      html,
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      .letter-sheet {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 25.8cm !important;
+        max-height: 25.9cm !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0.1cm 0.2cm !important;
+        margin: 0 !important;
+      }
+
+      .avoid-break {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-workspace text-ink antialiased selection:bg-navy selection:text-white">
+
+  <!-- Contenedor Responsivo: panel arriba en móvil, panel lateral fijo en escritorio -->
+  <div class="flex flex-col lg:flex-row min-h-screen w-full">
+
+    <!-- ===================================================================== -->
+    <!-- 1. PANEL LATERAL IZQUIERDO: USO INMOBILIARIA (OCULTO AL IMPRIMIR)     -->
+    <!-- ===================================================================== -->
+    <aside class="no-print w-full lg:w-[390px] xl:w-[410px] lg:h-screen lg:sticky lg:top-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 shadow-sm flex flex-col z-20">
+
+      <!-- Encabezado del panel -->
+      <div class="px-6 py-5 bg-navy text-white flex items-center justify-between">
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-0.5">
+            AM Bienes Raíces / Valuamex®
+          </span>
+          <h1 class="text-base font-bold leading-snug">
+            Datos del Inmueble (Uso Inmobiliaria)
+          </h1>
+        </div>
+        <div class="h-9 w-9 rounded-lg bg-white/10 flex items-center justify-center border border-white/15 shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Formulario de captura -->
+      <form id="propertyForm" class="flex-1 overflow-y-auto custom-scroll px-6 py-5 space-y-5" onsubmit="return false;">
+
+        <!-- Aviso informativo del flujo híbrido -->
+        <div class="rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-3.5 py-2.5 text-[11.5px] text-emerald-900 leading-snug">
+          <strong class="font-semibold text-valuamex">Formato híbrido:</strong>
+          Captura aquí únicamente el inmueble y las condiciones económicas. Los datos del comprador se imprimen con líneas y casillas para llenarse a mano.
+        </div>
+
+        <!-- SECCIÓN GENERAL -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2 pb-1.5 border-b border-slate-100">
+            <span class="w-2 h-2 rounded-full bg-valuamex"></span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-valuamex">General</h2>
+          </div>
+
+          <div>
+            <label for="inLugar" class="block text-xs font-semibold text-slate-700 mb-1">Lugar</label>
+            <input
+              type="text"
+              id="inLugar"
+              value="Ciudad Nezahualcóyotl, Estado de México"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="inFecha" class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
+              <input
+                type="date"
+                id="inFecha"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition disabled:bg-slate-100 disabled:text-slate-400"
+              />
+            </div>
+
+            <div>
+              <label for="inFolio" class="block text-xs font-semibold text-slate-700 mb-1">Folio Interno</label>
+              <input
+                type="text"
+                id="inFolio"
+                value="CIC-2026-001"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition"
+              />
+            </div>
+          </div>
+
+          <!-- Checkbox para dejar fecha en blanco -->
+          <label for="inFechaBlanco" class="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              id="inFechaBlanco"
+              class="w-4 h-4 rounded border-slate-300 text-navy focus:ring-navy cursor-pointer"
+            />
+            <span class="text-xs font-medium text-slate-700">
+              Dejar fecha en blanco (llenar a mano)
+            </span>
+          </label>
+        </section>
+
+        <!-- SECCIÓN DATOS DEL INMUEBLE Y CONDICIONES -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2 pb-1.5 border-b border-slate-100">
+            <span class="w-2 h-2 rounded-full bg-valuamex"></span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-valuamex">Datos del Inmueble y Condiciones</h2>
+          </div>
+
+          <div>
+            <label for="inDireccion" class="block text-xs font-semibold text-slate-700 mb-1">Dirección completa del inmueble</label>
+            <textarea
+              id="inDireccion"
+              rows="3"
+              placeholder="Calle, número exterior/interior, colonia, municipio/alcaldía, estado y C.P."
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="inPrecio" class="block text-xs font-semibold text-slate-700 mb-1">Precio del Inmueble (MXN)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input
+                type="number"
+                id="inPrecio"
+                value="2500000"
+                min="0"
+                step="1000"
+                class="w-full rounded-lg border border-slate-300 pl-7 pr-3 py-2 text-sm font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition"
+              />
+            </div>
+          </div>
+
+          <!-- Cálculo automático visible en el panel: Enganche 10% -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between">
+            <div>
+              <span class="block text-[11px] font-bold uppercase tracking-wide text-valuamex">
+                Enganche (10% automático)
+              </span>
+              <span class="text-[11px] text-slate-500">Calculado en tiempo real</span>
+            </div>
+            <div id="panelEnganche" class="text-sm font-extrabold text-navy">
+              $250,000.00 MXN
+            </div>
+          </div>
+
+          <div>
+            <label for="inVigencia" class="block text-xs font-semibold text-slate-700 mb-1">Vigencia de la oferta (días naturales)</label>
+            <input
+              type="number"
+              id="inVigencia"
+              value="5"
+              min="1"
+              max="90"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition"
+            />
+          </div>
+        </section>
+
+        <!-- Botones secundarios compactos -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            id="btnEjemplo"
+            class="py-2 px-3 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-valuamex-dark text-xs font-semibold transition cursor-pointer"
+          >
+            Cargar Ejemplo
+          </button>
+          <button
+            type="button"
+            id="btnLimpiar"
+            class="py-2 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer"
+          >
+            Limpiar Inmueble
+          </button>
+        </div>
+      </form>
+
+      <!-- Botón primario de impresión -->
+      <div class="p-5 bg-slate-50 border-t border-slate-200">
+        <button
+          type="button"
+          id="btnPrint"
+          class="w-full flex items-center justify-center gap-2.5 bg-navy hover:bg-navy-light active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl shadow-md shadow-navy/20 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Imprimir / Guardar PDF</span>
+        </button>
+        <p class="text-[11px] text-center text-slate-500 mt-2">
+          Ajustado a 1 sola hoja tamaño Carta (21.59 × 27.94 cm).
+        </p>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. PANEL DERECHO: VISTA PREVIA EN HOJA TAMAÑO CARTA (1 PÁGINA EXACTA) -->
+    <!-- ===================================================================== -->
+    <main class="print-wrapper flex-1 bg-workspace p-3 sm:p-6 lg:p-8 flex flex-col items-center justify-start overflow-x-hidden">
+
+      <!-- Barra superior informativa (no imprimible) -->
+      <div class="no-print w-full max-w-[21.59cm] flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Vista previa en tiempo real • Lista para llenado a mano</span>
+        </div>
+        <span class="text-[11px] font-semibold text-navy bg-white px-2.5 py-1 rounded-full border border-slate-200">
+          1 Hoja Carta
+        </span>
+      </div>
+
+      <!-- HOJA BLANCA TAMAÑO CARTA -->
+      <article
+        id="documentPage"
+        class="letter-sheet bg-white rounded-xl shadow-lg border border-slate-200/80 px-5 py-6 sm:px-10 sm:py-8 md:px-[1.5cm] md:py-[1.1cm] flex flex-col justify-between text-[12px] leading-snug text-ink"
+      >
+        <!-- CONTENIDO PRINCIPAL -->
+        <div>
+          <!-- Encabezado Corporativo -->
+          <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-[2.5px] border-navy pb-2.5 mb-3.5">
+            <div>
+              <h2 class="text-[18px] sm:text-[19px] font-extrabold tracking-tight text-navy leading-none">
+                AM BIENES RAÍCES / VALUAMEX<sup class="text-[10px] font-bold">®</sup>
+              </h2>
+              <p class="text-[11px] font-semibold text-valuamex mt-1">
+                Asesoría Inmobiliaria y Valuación Profesional
+              </p>
+            </div>
+
+            <div class="sm:text-right text-[11px] text-slate-700 leading-snug">
+              <div>
+                <span class="font-bold text-navy">Folio:</span>
+                <span id="outFolio" class="font-semibold text-ink">CIC-2026-001</span>
+              </div>
+              <div id="outLugarFecha" class="mt-0.5 text-slate-700">
+                Ciudad Nezahualcóyotl, Estado de México
+              </div>
+            </div>
+          </header>
+
+          <!-- Título Centrado -->
+          <div class="text-center mb-3">
+            <h3 class="text-[15px] font-extrabold text-navy uppercase tracking-[0.12em]">
+              CARTA DE INTENCIÓN DE COMPRA
+            </h3>
+            <div class="w-14 h-0.5 bg-valuamex mx-auto mt-1 rounded-full"></div>
+          </div>
+
+          <!-- Párrafo Introductorio Breve -->
+          <p class="text-justify text-[11.5px] leading-relaxed mb-3.5 text-slate-800">
+            <strong class="text-navy">A AM BIENES RAÍCES / VALUAMEX®:</strong>
+            Por medio de la presente, el/la interesado(a) cuyos datos se asientan en este documento manifiesta de manera libre y voluntaria su formal interés en adquirir el inmueble descrito a continuación, sujetándose a las condiciones económicas, forma de pago y vigencia aquí establecidas.
+          </p>
+
+          <!-- =============================================================== -->
+          <!-- SECCIÓN 1: DATOS DEL INMUEBLE Y CONDICIONES ECONÓMICAS          -->
+          <!-- =============================================================== -->
+          <section class="avoid-break mb-4">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-white bg-navy px-3 py-1 rounded-t-md">
+              1. Datos del Inmueble y Condiciones Económicas
+            </h4>
+            <div class="border border-t-0 border-slate-300 rounded-b-md overflow-hidden">
+              <table class="w-full border-collapse text-left text-[11.5px]">
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <th class="w-[34%] bg-slate-50 px-3 py-1.5 font-semibold text-navy border-r border-slate-200 align-top">
+                      Ubicación del Inmueble
+                    </th>
+                    <td id="outDireccion" class="px-3 py-1.5 font-medium text-ink">
+                      [DIRECCIÓN COMPLETA DEL INMUEBLE]
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="bg-slate-50 px-3 py-1.5 font-semibold text-navy border-r border-slate-200 align-middle">
+                      Precio de Venta / Ofertado
+                    </th>
+                    <td class="px-3 py-1.5">
+                      <strong id="outPrecio" class="text-[12.5px] font-extrabold text-navy">$2,500,000.00 MXN</strong>
+                    </td>
+                  </tr>
+                  <tr class="bg-emerald-50/60">
+                    <th class="bg-emerald-50 px-3 py-1.5 font-bold text-valuamex-dark border-r border-emerald-200/80 align-middle">
+                      Enganche Requerido (10%)
+                    </th>
+                    <td class="px-3 py-1.5">
+                      <strong id="outEnganche" class="text-[12.5px] font-extrabold text-valuamex-dark">$250,000.00 MXN</strong>
+                      <span class="text-[10.5px] text-slate-600 ml-1.5">(A cubrirse a la firma del contrato privado)</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="bg-slate-50 px-3 py-1.5 font-semibold text-navy border-r border-slate-200 align-middle">
+                      Vigencia de la Propuesta
+                    </th>
+                    <td class="px-3 py-1.5 text-ink">
+                      <strong id="outVigencia" class="text-navy">5</strong> días naturales contados a partir de la fecha de firma.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- SECCIÓN 2: DATOS DEL INTERESADO Y FORMA DE PAGO (A MANO)        -->
+          <!-- =============================================================== -->
+          <section class="avoid-break mb-4">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-white bg-navy px-3 py-1 rounded-t-md flex items-center justify-between">
+              <span>2. Datos del Interesado y Forma de Pago</span>
+              <span class="text-[9.5px] font-medium normal-case tracking-normal text-emerald-200">
+                (Llenar a mano con letra de molde)
+              </span>
+            </h4>
+
+            <div class="border border-t-0 border-slate-300 rounded-b-md px-3.5 py-3 space-y-3 bg-white text-[11.5px]">
+
+              <!-- Fila 1: Nombre completo -->
+              <div class="flex items-end gap-2">
+                <span class="font-semibold text-navy whitespace-nowrap pb-0.5">Nombre completo:</span>
+                <span class="handwrite-line"></span>
+              </div>
+
+              <!-- Fila 2: Teléfono / WhatsApp y Correo electrónico (2 columnas) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">
+                <div class="flex items-end gap-2">
+                  <span class="font-semibold text-navy whitespace-nowrap pb-0.5">Teléfono / WhatsApp:</span>
+                  <span class="handwrite-line"></span>
+                </div>
+                <div class="flex items-end gap-2">
+                  <span class="font-semibold text-navy whitespace-nowrap pb-0.5">Correo electrónico:</span>
+                  <span class="handwrite-line"></span>
+                </div>
+              </div>
+
+              <!-- Fila 3: Forma de pago (casillas cuadradas 13px x 13px) -->
+              <div class="pt-0.5">
+                <div class="font-semibold text-navy mb-1.5">
+                  Forma de pago <span class="font-normal text-slate-600">(marcar con una X):</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-ink">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="handwrite-box"></span>
+                    <span>Recursos Propios (Contado)</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="handwrite-box"></span>
+                    <span>Crédito Hipotecario Bancario</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="handwrite-box"></span>
+                    <span>Crédito INFONAVIT / COFINAVIT</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="handwrite-box"></span>
+                    <span>Crédito FOVISSSTE</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="handwrite-box"></span>
+                    <span>Mixto</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Fila 4: Institución crediticia -->
+              <div class="flex items-end gap-2 pt-0.5">
+                <span class="font-semibold text-navy whitespace-nowrap pb-0.5">
+                  Institución crediticia <span class="font-normal text-slate-600">(en caso de crédito):</span>
+                </span>
+                <span class="handwrite-line"></span>
+              </div>
+
+              <!-- Fila 5: ¿Cuenta con Notaría? -->
+              <div class="flex flex-wrap sm:flex-nowrap items-end gap-x-3 gap-y-1.5 pt-0.5">
+                <span class="font-semibold text-navy whitespace-nowrap pb-0.5">¿Cuenta con Notaría?</span>
+                <span class="inline-flex items-center gap-3 pb-0.5 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="handwrite-box"></span>
+                    <span>Sí</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="handwrite-box"></span>
+                    <span>No</span>
+                  </span>
+                </span>
+                <span class="text-slate-700 whitespace-nowrap pb-0.5">¿Cuál?:</span>
+                <span class="handwrite-line min-w-[140px]"></span>
+              </div>
+
+              <!-- Fila 6: ¿Cuenta con Broker hipotecario? -->
+              <div class="flex flex-wrap sm:flex-nowrap items-end gap-x-3 gap-y-1.5 pt-0.5">
+                <span class="font-semibold text-navy whitespace-nowrap pb-0.5">¿Cuenta con Broker hipotecario?</span>
+                <span class="inline-flex items-center gap-3 pb-0.5 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-3 pb-0.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="handwrite-box"></span>
+                      <span>Sí</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="handwrite-box"></span>
+                      <span>No</span>
+                    </span>
+                  </span>
+                </span>
+                <span class="text-slate-700 whitespace-nowrap pb-0.5">Nombre / Tel.:</span>
+                <span class="handwrite-line min-w-[140px]"></span>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- SECCIÓN 3: TÉRMINOS Y CONDICIONES                               -->
+          <!-- =============================================================== -->
+          <section class="avoid-break">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-navy border-b border-slate-300 pb-1 mb-2">
+              3. Términos y Condiciones
+            </h4>
+            <ol class="list-decimal pl-4 space-y-1.5 text-[10.8px] text-justify text-slate-800 leading-[1.45]">
+              <li>
+                <strong class="text-navy">Naturaleza del documento:</strong>
+                La presente Carta de Intención constituye una propuesta formal de compra sujeta a la aceptación del propietario del inmueble. Este documento es de carácter preliminar y no sustituye al Contrato Privado de Compraventa ni a la Escritura Pública correspondiente.
+              </li>
+              <li>
+                <strong class="text-navy">Enganche (10%):</strong>
+                En caso de aceptarse la presente propuesta y formalizarse el Contrato Privado de Compraventa, la parte compradora cubrirá el enganche equivalente al <strong>10% del valor del inmueble</strong> señalado en este documento, el cual se aplicará a cuenta del precio total de la operación.
+              </li>
+              <li>
+                <strong class="text-navy">Documentación y gastos:</strong>
+                El interesado entregará la documentación necesaria para acreditar su identidad y solvencia económica o autorización de crédito. Los gastos de escrituración, impuestos de traslado de dominio, avalúo y derechos registrales correrán por cuenta de la parte compradora, salvo pacto expreso en contrario.
+              </li>
+              <li>
+                <strong class="text-navy">Vigencia:</strong>
+                Esta carta tendrá la vigencia indicada a partir de su firma para que la inmobiliaria gestione la respuesta del propietario y coordine la formalización del contrato correspondiente.
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- BLOQUE DE FIRMAS Y PIE DE PÁGINA (PROTEGIDO CONTRA CORTES)        -->
+        <!-- ================================================================= -->
+        <div class="avoid-break mt-6">
+          <p class="text-center text-[10.5px] text-slate-600 mb-12">
+            Leído el presente documento y conformes con su contenido y alcance, las partes lo suscriben de común acuerdo.
+          </p>
+
+          <div class="grid grid-cols-2 gap-12 px-4">
+            <div class="text-center">
+              <div class="border-t border-ink pt-1.5">
+                <div class="font-bold text-navy text-[11.5px]">
+                  El Interesado / Parte Compradora
+                </div>
+                <div class="text-[10px] text-slate-600 mt-0.5">
+                  Nombre y Firma
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <div class="border-t border-ink pt-1.5">
+                <div class="font-bold text-navy text-[11.5px]">
+                  Por AM Bienes Raíces / Valuamex®
+                </div>
+                <div class="text-[10px] text-slate-600 mt-0.5">
+                  Asesor Inmobiliario
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="mt-5 pt-2 border-t border-slate-200 text-center text-[9.5px] text-slate-500">
+            AM Bienes Raíces / Valuamex® • Av. Sor Juana Núm. 59, Local B, Col. Metropolitana III Sección, Ciudad Nezahualcóyotl, Edo. de Méx.
+          </footer>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Notificación tipo Toast (sin alert ni confirm) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="no-print fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-navy text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 border border-white/10"
+  >
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Acción completada</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA INTERACTIVA EN TIEMPO REAL                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Referencias a los campos del panel lateral (uso exclusivo de la inmobiliaria)
+      const inputs = {
+        lugar: document.getElementById('inLugar'),
+        fecha: document.getElementById('inFecha'),
+        fechaBlanco: document.getElementById('inFechaBlanco'),
+        folio: document.getElementById('inFolio'),
+        direccion: document.getElementById('inDireccion'),
+        precio: document.getElementById('inPrecio'),
+        vigencia: document.getElementById('inVigencia'),
+      };
+
+      // Referencias a los elementos dinámicos del panel y de la vista previa
+      const outputs = {
+        panelEnganche: document.getElementById('panelEnganche'),
+        folio: document.getElementById('outFolio'),
+        lugarFecha: document.getElementById('outLugarFecha'),
+        direccion: document.getElementById('outDireccion'),
+        precio: document.getElementById('outPrecio'),
+        enganche: document.getElementById('outEnganche'),
+        vigencia: document.getElementById('outVigencia'),
+      };
+
+      const btnPrint = document.getElementById('btnPrint');
+      const btnEjemplo = document.getElementById('btnEjemplo');
+      const btnLimpiar = document.getElementById('btnLimpiar');
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      let toastTimer = null;
+
+      /**
+       * Muestra un mensaje temporal discreto en la esquina inferior derecha.
+       * @param {string} message
+       */
+      function showToast(message) {
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = message;
+        toast.classList.remove('translate-y-16', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('translate-y-16', 'opacity-0');
+        }, 2500);
+      }
+
+      /**
+       * Formatea una cantidad numérica a moneda mexicana (MXN).
+       * @param {number|string} value
+       * @returns {string}
+       */
+      function formatMXN(value) {
+        try {
+          const num = parseFloat(value);
+          const safe = Number.isFinite(num) && num >= 0 ? num : 0;
+          return (
+            safe.toLocaleString('es-MX', {
+              style: 'currency',
+              currency: 'MXN',
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) + ' MXN'
+          );
+        } catch (err) {
+          console.error('Error al formatear moneda:', err);
+          return '$0.00 MXN';
+        }
+      }
+
+      /**
+       * Convierte una fecha ISO (YYYY-MM-DD) a formato largo en español.
+       * @param {string} isoDate
+       * @returns {string}
+       */
+      function formatSpanishDate(isoDate) {
+        try {
+          if (!isoDate || !isoDate.includes('-')) return '';
+          const [year, month, day] = isoDate.split('-');
+          const meses = [
+            'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+            'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+          ];
+          const monthIdx = parseInt(month, 10) - 1;
+          const dayNum = parseInt(day, 10);
+          if (monthIdx < 0 || monthIdx > 11 || Number.isNaN(dayNum)) return '';
+          return `${dayNum} de ${meses[monthIdx]} de ${year}`;
+        } catch (err) {
+          console.error('Error al formatear fecha:', err);
+          return '';
+        }
+      }
+
+      /**
+       * Obtiene la fecha actual del sistema en formato YYYY-MM-DD.
+       * @returns {string}
+       */
+      function getTodayISO() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      /**
+       * Escapa caracteres HTML básicos para evitar inyecciones cuando se inserta texto junto a líneas.
+       * @param {string} text
+       * @returns {string}
+       */
+      function escapeHTML(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      /**
+       * Actualiza en tiempo real el cálculo del 10% de enganche y todos los campos del documento.
+       */
+      function updateDocument() {
+        try {
+          const lugar = inputs.lugar.value.trim() || 'Ciudad Nezahualcóyotl, Estado de México';
+          const folio = inputs.folio.value.trim() || 'S/N';
+          const direccion = inputs.direccion.value.trim() || '[DIRECCIÓN COMPLETA DEL INMUEBLE]';
+
+          // Precio y cálculo automático del 10% de enganche
+          const precioNum = parseFloat(inputs.precio.value);
+          const precioValido = Number.isFinite(precioNum) && precioNum >= 0 ? precioNum : 0;
+          const engancheValido = precioValido * 0.1;
+
+          // Vigencia
+          const vigenciaNum = parseInt(inputs.vigencia.value, 10);
+          const vigenciaValida = Number.isFinite(vigenciaNum) && vigenciaNum > 0 ? String(vigenciaNum) : '5';
+
+          // Habilitar o deshabilitar selector de fecha según el checkbox
+          const dejarFechaBlanco = inputs.fechaBlanco.checked;
+          inputs.fecha.disabled = dejarFechaBlanco;
+
+          if (dejarFechaBlanco) {
+            outputs.lugarFecha.innerHTML =
+              `${escapeHTML(lugar)}, a <span style="display:inline-block;border-bottom:1px solid #334155;width:135px;">&nbsp;</span>`;
+          } else {
+            const fechaTexto = formatSpanishDate(inputs.fecha.value);
+            outputs.lugarFecha.textContent = fechaTexto ? `${lugar}, a ${fechaTexto}` : lugar;
+          }
+
+          // Actualizar textos restantes
+          outputs.folio.textContent = folio;
+          outputs.direccion.textContent = direccion;
+          outputs.precio.textContent = formatMXN(precioValido);
+          outputs.enganche.textContent = formatMXN(engancheValido);
+          outputs.panelEnganche.textContent = formatMXN(engancheValido);
+          outputs.vigencia.textContent = vigenciaValida;
+        } catch (err) {
+          console.error('Error al actualizar el documento:', err);
+        }
+      }
+
+      /**
+       * Carga un inmueble de ejemplo para previsualizar el formato completo.
+       */
+      function loadExample() {
+        inputs.lugar.value = 'Ciudad Nezahualcóyotl, Estado de México';
+        inputs.fecha.value = getTodayISO();
+        inputs.fechaBlanco.checked = false;
+        inputs.folio.value = 'CIC-2026-014';
+        inputs.direccion.value =
+          'Av. Pantitlán Núm. 218, Casa 3, Col. Reforma, Ciudad Nezahualcóyotl, Estado de México, C.P. 57840';
+        inputs.precio.value = '2850000';
+        inputs.vigencia.value = '7';
+        updateDocument();
+        showToast('Ejemplo de inmueble cargado');
+      }
+
+      /**
+       * Limpia los datos del inmueble y deja valores base listos para una nueva operación.
+       */
+      function clearProperty() {
+        inputs.direccion.value = '';
+        inputs.precio.value = '0';
+        inputs.vigencia.value = '5';
+        inputs.fechaBlanco.checked = false;
+        inputs.fecha.value = getTodayISO();
+        updateDocument();
+        showToast('Datos del inmueble limpiados');
+      }
+
+      // Inicialización de eventos
+      function init() {
+        inputs.fecha.value = getTodayISO();
+
+        Object.values(inputs).forEach((el) => {
+          if (el) {
+            el.addEventListener('input', updateDocument);
+            el.addEventListener('change', updateDocument);
+          }
+        });
+
+        if (btnPrint) {
+          btnPrint.addEventListener('click', () => {
+            window.print();
+          });
+        }
+        if (btnEjemplo) btnEjemplo.addEventListener('click', loadExample);
+        if (btnLimpiar) btnLimpiar.addEventListener('click', clearProperty);
+
+        updateDocument();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
